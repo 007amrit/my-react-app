@@ -3,7 +3,7 @@ import './App.css'
 function App() {
   return (
     <div className="app">
-      <h1>Hello, I'm learning React!</h1>
+      <h1>My first React app is LIVE!</h1>
       <p>This is my first project. It will go live on Vercel.</p>
       <div className="card">
         <h2>What I know are following</h2>
