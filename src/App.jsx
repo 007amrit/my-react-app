@@ -1,8 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { supabase } from './supabaseClient'
 import './App.css'
 
 function App() {
   const [dark, setDark] = useState(false)
+  const [skills, setSkills] = useState([])
+
+  useEffect(() => {
+    async function fetchSkills() {
+      const { data } = await supabase.from('skills').select('*')
+      setSkills(data || [])
+    }
+    fetchSkills()
+  }, [])
 
   return (
     <div className={dark ? 'app dark' : 'app'}>
@@ -14,9 +24,9 @@ function App() {
       <div className="card">
         <h2>What I know are following</h2>
         <ul>
-          <li>WordPress</li>
-          <li>Git (learning)</li>
-          <li>React (just started)</li>
+          {skills.map(skill => (
+            <li key={skill.id}>{skill.name} ({skill.level})</li>
+          ))}
         </ul>
       </div>
     </div>
