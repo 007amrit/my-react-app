@@ -1,14 +1,8 @@
-import { useState } from 'react'
 import './App.css'
 
 function App() {
-  const [dark, setDark] = useState(false)
-
   return (
-    <div className={dark ? 'app dark' : 'app'}>
-      <button className="toggle" onClick={() => setDark(!dark)}>
-        {dark ? '☀️ Light Mode' : '🌙 Dark Mode'}
-      </button>
+    <div className="app">
       <h1>My first React app is LIVE!</h1>
       <p>This is my first project. It will go live on Vercel.</p>
       <div className="card">
