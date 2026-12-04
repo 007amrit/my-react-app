@@ -42,6 +42,17 @@ function App() {
     fetchSkills()
   }
 
+  async function changeRating(skill, step) {
+    const rating = skill.rating + step
+    if (rating < 1 || rating > 5) return
+    const { error } = await supabase.from('skills').update({ rating }).eq('id', skill.id)
+    if (error) {
+      console.error('Could not change rating:', error.message)
+      return
+    }
+    fetchSkills()
+  }
+
   function startEdit(skill) {
     setEditingId(skill.id)
     setEditName(skill.name)
@@ -112,6 +123,9 @@ function App() {
               ) : (
                 <>
                   {skill.name} ({skill.level}){skill.category && ` - ${skill.category}`}
+                  <span> {'★'.repeat(skill.rating)}{'☆'.repeat(5 - skill.rating)} </span>
+                  <button aria-label="Lower rating" onClick={() => changeRating(skill, -1)} disabled={skill.rating <= 1}>−</button>
+                  <button aria-label="Raise rating" onClick={() => changeRating(skill, 1)} disabled={skill.rating >= 5}>+</button>
                   <button className="edit-btn" onClick={() => startEdit(skill)}>✏️</button>
                   <button className="delete-btn" onClick={() => deleteSkill(skill.id)}>✕</button>
                 </>
