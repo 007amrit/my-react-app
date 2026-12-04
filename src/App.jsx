@@ -5,14 +5,47 @@ import './App.css'
 function App() {
   const [dark, setDark] = useState(false)
   const [skills, setSkills] = useState([])
+  const [newName, setNewName] = useState('')
+  const [newLevel, setNewLevel] = useState('learning')
 
+  const [editingId, setEditingId] = useState(null)
+  const [editName, setEditName] = useState('')
+  const [editLevel, setEditLevel] = useState('')
+
+  async function fetchSkills() {
+    const { data } = await supabase.from('skills').select('*').order('id')
+    setSkills(data || [])
+  }
+  
   useEffect(() => {
-    async function fetchSkills() {
-      const { data } = await supabase.from('skills').select('*')
-      setSkills(data || [])
-    }
     fetchSkills()
   }, [])
+
+  async function addSkill() {
+    if (!newName.trim()) return
+    await supabase.from('skills').insert({ name: newName, level: newLevel })
+    setNewName('')
+    setNewLevel('learning')
+    fetchSkills()
+  }
+
+  async function deleteSkill(id) {
+    await supabase.from('skills').delete().eq('id', id)
+    fetchSkills()
+  }
+
+  function startEdit(skill) {
+    setEditingId(skill.id)
+    setEditName(skill.name)
+    setEditLevel(skill.level)
+  }
+
+  async function saveEdit() {
+    await supabase.from('skills').update({ name: editName, level: editLevel }).eq('id', editingId)
+    setEditingId(null)
+    fetchSkills()
+  }
+
 
   return (
     <div className={dark ? 'app dark' : 'app'}>
@@ -21,11 +54,54 @@ function App() {
       </button>
       <h1>My first React app is LIVE!</h1>
       <p>This is my first project. It will go live on Vercel.</p>
+
       <div className="card">
-        <h2>What I know are following</h2>
+        <h2>Add a Skill</h2>
+        <div className="form">
+          <input
+            type="text"
+            placeholder="Skill name"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+          />
+          <select value={newLevel} onChange={(e) => setNewLevel(e.target.value)}>
+            <option value="just started">just started</option>
+            <option value="learning">learning</option>
+            <option value="intermediate">intermediate</option>
+            <option value="expert">expert</option>
+          </select>
+          <button onClick={addSkill}>Add</button>
+        </div>
+      </div>
+
+      <div className="card">
+        <h2>My Skills</h2>
         <ul>
           {skills.map(skill => (
-            <li key={skill.id}>{skill.name} ({skill.level})</li>
+
+
+            <li key={skill.id}>
+              {editingId === skill.id ? (
+                <>
+                  <input value={editName} onChange={(e) => setEditName(e.target.value)} />
+                  <select value={editLevel} onChange={(e) => setEditLevel(e.target.value)}>
+                    <option value="just started">just started</option>
+                    <option value="learning">learning</option>
+                    <option value="intermediate">intermediate</option>
+                    <option value="expert">expert</option>
+                  </select>
+                  <button onClick={saveEdit}>💾</button>
+                  <button onClick={() => setEditingId(null)}>✕</button>
+                </>
+              ) : (
+                <>
+                  {skill.name} ({skill.level})
+                  <button className="edit-btn" onClick={() => startEdit(skill)}>✏️</button>
+                  <button className="delete-btn" onClick={() => deleteSkill(skill.id)}>✕</button>
+                </>
+              )}
+            </li>
+
           ))}
         </ul>
       </div>
