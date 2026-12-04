@@ -34,6 +34,11 @@ function App() {
     fetchSkills()
   }
 
+  async function clearAll() {
+    await supabase.from('skills').delete().neq('id', 0)
+    fetchSkills()
+  }
+
   function startEdit(skill) {
     setEditingId(skill.id)
     setEditName(skill.name)
@@ -104,6 +109,9 @@ function App() {
 
           ))}
         </ul>
+        {skills.length > 0 && (
+          <button onClick={clearAll}>Clear All</button>
+        )}
       </div>
     </div>
   )
