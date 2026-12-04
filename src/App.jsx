@@ -7,10 +7,12 @@ function App() {
   const [skills, setSkills] = useState([])
   const [newName, setNewName] = useState('')
   const [newLevel, setNewLevel] = useState('learning')
+  const [newCategory, setNewCategory] = useState('')
 
   const [editingId, setEditingId] = useState(null)
   const [editName, setEditName] = useState('')
   const [editLevel, setEditLevel] = useState('')
+  const [editCategory, setEditCategory] = useState('')
 
   async function fetchSkills() {
     const { data } = await supabase.from('skills').select('*').order('id')
@@ -23,9 +25,10 @@ function App() {
 
   async function addSkill() {
     if (!newName.trim()) return
-    await supabase.from('skills').insert({ name: newName, level: newLevel })
+    await supabase.from('skills').insert({ name: newName, level: newLevel, category: newCategory })
     setNewName('')
     setNewLevel('learning')
+    setNewCategory('')
     fetchSkills()
   }
 
@@ -43,10 +46,11 @@ function App() {
     setEditingId(skill.id)
     setEditName(skill.name)
     setEditLevel(skill.level)
+    setEditCategory(skill.category || '')
   }
 
   async function saveEdit() {
-    await supabase.from('skills').update({ name: editName, level: editLevel }).eq('id', editingId)
+    await supabase.from('skills').update({ name: editName, level: editLevel, category: editCategory }).eq('id', editingId)
     setEditingId(null)
     fetchSkills()
   }
@@ -75,6 +79,12 @@ function App() {
             <option value="intermediate">intermediate</option>
             <option value="expert">expert</option>
           </select>
+          <input
+            type="text"
+            placeholder="Category"
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+          />
           <button onClick={addSkill}>Add</button>
         </div>
       </div>
@@ -95,12 +105,13 @@ function App() {
                     <option value="intermediate">intermediate</option>
                     <option value="expert">expert</option>
                   </select>
+                  <input placeholder="Category" value={editCategory} onChange={(e) => setEditCategory(e.target.value)} />
                   <button onClick={saveEdit}>💾</button>
                   <button onClick={() => setEditingId(null)}>✕</button>
                 </>
               ) : (
                 <>
-                  {skill.name} ({skill.level})
+                  {skill.name} ({skill.level}){skill.category && ` - ${skill.category}`}
                   <button className="edit-btn" onClick={() => startEdit(skill)}>✏️</button>
                   <button className="delete-btn" onClick={() => deleteSkill(skill.id)}>✕</button>
                 </>
